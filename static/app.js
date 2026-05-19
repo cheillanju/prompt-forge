@@ -258,17 +258,19 @@
     $usePreview.textContent = fillTemplate(useTemplate, getUseValues());
   }
 
-  function copyToClipboard() {
+  async function copyToClipboard() {
     const resolved = fillTemplate(useTemplate, getUseValues());
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(resolved).then(function () {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(resolved);
         showCopyFeedback();
-      }).catch(function () {
-        fallbackCopy(resolved);
-      });
-    } else {
-      fallbackCopy(resolved);
+        return;
+      } catch (err) {
+        // Clipboard API failed — fall through to fallback
+      }
     }
+    // Fallback for older browsers / non-HTTPS / denied permissions
+    fallbackCopy(resolved);
   }
 
   function fallbackCopy(text) {
