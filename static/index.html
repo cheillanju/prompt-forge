@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Forge</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Prompt Forge</h1>
+    <p class="subtitle">Manage your AI prompt templates</p>
+  </header>
+
+  <main class="container">
+    <section class="toolbar">
+      <div class="search-wrap">
+        <input type="search" id="search-input" placeholder="Search prompts…" autocomplete="off">
+      </div>
+      <select id="category-filter">
+        <option value="">All categories</option>
+      </select>
+      <button id="new-prompt-btn" class="btn btn-primary">+ New Prompt</button>
+      <button id="manage-cats-btn" class="btn btn-ghost">Manage Categories</button>
+    </section>
+
+    <section id="prompt-list" class="prompt-list">
+      <!-- Prompt cards injected here -->
+    </section>
+  </main>
+
+  <!-- Editor Modal -->
+  <dialog id="editor-modal" class="modal">
+    <form id="prompt-form" method="dialog">
+      <h2 id="modal-title">New Prompt</h2>
+      <div class="form-group">
+        <label for="field-title">Title</label>
+        <input type="text" id="field-title" required>
+      </div>
+      <div class="form-group">
+        <label for="field-category">Category</label>
+        <select id="field-category"></select>
+      </div>
+      <div class="form-group">
+        <label for="field-template">Template</label>
+        <textarea id="field-template" rows="6" required
+          placeholder="Write your prompt using {{variable}} syntax…"></textarea>
+        <small class="hint">Use {{variable_name}} for variables</small>
+      </div>
+      <div class="form-group">
+        <label>Variables</label>
+        <div id="variable-inputs"></div>
+      </div>
+      <div class="form-group">
+        <label>Preview</label>
+        <pre id="preview-output" class="preview"></pre>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Category Management Modal -->
+  <dialog id="cats-modal" class="modal">
+    <form id="cats-form" method="dialog">
+      <h2>Manage Categories</h2>
+      <div class="form-group">
+        <label for="new-cat-name">New Category</label>
+        <div class="inline-form">
+          <input type="text" id="new-cat-name" placeholder="Category name…" autocomplete="off">
+          <button type="button" class="btn btn-primary" id="add-cat-btn">Add</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Existing Categories</label>
+        <ul id="cats-list" class="cats-list"></ul>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="close-cats-btn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
