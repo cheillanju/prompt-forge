@@ -321,3 +321,17 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
   #new-prompt-btn { width: 100%; justify-content: center; }
   .card-header { flex-direction: column; }
 }
+
+/* ── Use Button ──────────────────────────────────── */
+.btn-use {
+  padding: .4rem .85rem;
+  font-size: .82rem;
+}
+
+/* ── Copy Feedback ───────────────────────────────── */
+.copy-feedback {
+  font-size: .82rem;
+  color: #2e7d32;
+  font-weight: 500;
+  margin-right: auto;
+}

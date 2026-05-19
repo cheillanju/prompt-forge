@@ -83,6 +83,26 @@
     </form>
   </dialog>
 
+  <!-- Use / Quick-Fill Modal -->
+  <dialog id="use-modal" class="modal">
+    <form id="use-form" method="dialog">
+      <h2 id="use-modal-title">Use Prompt</h2>
+      <div class="form-group">
+        <label>Variables</label>
+        <div id="use-variable-inputs"></div>
+      </div>
+      <div class="form-group">
+        <label>Preview</label>
+        <pre id="use-preview-output" class="preview"></pre>
+      </div>
+      <div class="form-actions">
+        <span id="copy-feedback" class="copy-feedback"></span>
+        <button type="button" class="btn btn-ghost" id="use-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="copy-btn">Copy to Clipboard</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

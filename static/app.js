@@ -162,6 +162,9 @@
             : "") +
           "</div>" +
           '<div class="card-actions">' +
+          '<button class="btn btn-primary btn-use" onclick="window._app.use(' +
+          p.id +
+          ')">Use</button>' +
           '<button class="btn btn-ghost" onclick="window._app.edit(' +
           p.id +
           ')">Edit</button>' +
@@ -186,6 +189,102 @@
         );
       })
       .join("");
+  }
+
+  // ── Use / Quick-Fill Modal ─────────────────────────
+  const $useModal = document.getElementById("use-modal");
+  const $useForm = document.getElementById("use-form");
+  const $useModalTitle = document.getElementById("use-modal-title");
+  const $useVarInputs = document.getElementById("use-variable-inputs");
+  const $usePreview = document.getElementById("use-preview-output");
+  const $useCancelBtn = document.getElementById("use-cancel-btn");
+  const $copyBtn = document.getElementById("copy-btn");
+  const $copyFeedback = document.getElementById("copy-feedback");
+
+  let usePromptId = null;
+  let useTemplate = "";
+  let useVars = [];
+
+  function openUseModal(prompt) {
+    usePromptId = prompt.id;
+    useTemplate = prompt.template;
+    useVars = Array.isArray(prompt.variables) ? prompt.variables : [];
+    $useModalTitle.textContent = "Use: " + prompt.title;
+    renderUseVarInputs();
+    updateUsePreview();
+    $useModal.showModal();
+  }
+
+  function closeUseModal() {
+    $useModal.close();
+    $useForm.reset();
+    usePromptId = null;
+    useTemplate = "";
+    useVars = [];
+    $copyFeedback.textContent = "";
+  }
+
+  function renderUseVarInputs() {
+    $useVarInputs.innerHTML = "";
+    useVars.forEach(function (v) {
+      const row = document.createElement("div");
+      row.className = "var-input-row";
+      row.innerHTML =
+        '<span class="var-name">{{' +
+        esc(v) +
+        "}}</span>" +
+        '<input type="text" placeholder="Enter ' +
+        esc(v) +
+        '…" data-var="' +
+        esc(v) +
+        '" oninput="window._app.updateUsePreview()">';
+      $useVarInputs.appendChild(row);
+    });
+    if (!useVars.length) {
+      $useVarInputs.innerHTML =
+        '<p class="hint" style="margin:0">No variables in this prompt.</p>';
+    }
+  }
+
+  function getUseValues() {
+    const values = {};
+    $useVarInputs.querySelectorAll("[data-var]").forEach(function (input) {
+      values[input.dataset.var] = input.value;
+    });
+    return values;
+  }
+
+  function updateUsePreview() {
+    $usePreview.textContent = fillTemplate(useTemplate, getUseValues());
+  }
+
+  function copyToClipboard() {
+    const resolved = fillTemplate(useTemplate, getUseValues());
+    navigator.clipboard.writeText(resolved).then(function () {
+      $copyFeedback.textContent = "Copied!";
+      setTimeout(function () {
+        $copyFeedback.textContent = "";
+      }, 2000);
+    }).catch(function () {
+      // Fallback for older browsers / non-HTTPS
+      const ta = document.createElement("textarea");
+      ta.value = resolved;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      $copyFeedback.textContent = "Copied!";
+      setTimeout(function () {
+        $copyFeedback.textContent = "";
+      }, 2000);
+    });
+  }
+
+  async function use(id) {
+    const prompt = await fetchJSON(API + "/prompts/" + id);
+    openUseModal(prompt);
   }
 
   // ── Modal / Form ─────────────────────────────────
@@ -322,8 +421,15 @@
   $catsModal.addEventListener("click", function (e) {
     if (e.target === $catsModal) $catsModal.close();
   });
+  $useModal.addEventListener("click", function (e) {
+    if (e.target === $useModal) closeUseModal();
+  });
+
+  // Use modal events
+  $useCancelBtn.addEventListener("click", closeUseModal);
+  $copyBtn.addEventListener("click", copyToClipboard);
 
   // ── Init ─────────────────────────────────────────
-  window._app = { edit: edit, remove: remove, updatePreview: updatePreview, deleteCat: deleteCat };
+  window._app = { edit: edit, remove: remove, updatePreview: updatePreview, deleteCat: deleteCat, use: use, updateUsePreview: updateUsePreview };
   loadCategories().then(loadPrompts);
 })();
