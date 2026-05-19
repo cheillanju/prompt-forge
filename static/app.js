@@ -260,26 +260,43 @@
 
   function copyToClipboard() {
     const resolved = fillTemplate(useTemplate, getUseValues());
-    navigator.clipboard.writeText(resolved).then(function () {
-      $copyFeedback.textContent = "Copied!";
-      setTimeout(function () {
-        $copyFeedback.textContent = "";
-      }, 2000);
-    }).catch(function () {
-      // Fallback for older browsers / non-HTTPS
-      const ta = document.createElement("textarea");
-      ta.value = resolved;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(resolved).then(function () {
+        showCopyFeedback();
+      }).catch(function () {
+        fallbackCopy(resolved);
+      });
+    } else {
+      fallbackCopy(resolved);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
       document.execCommand("copy");
-      document.body.removeChild(ta);
-      $copyFeedback.textContent = "Copied!";
+    } catch (err) {
+      $copyFeedback.textContent = "Copy failed — please copy manually";
       setTimeout(function () {
         $copyFeedback.textContent = "";
-      }, 2000);
-    });
+      }, 3000);
+      document.body.removeChild(ta);
+      return;
+    }
+    document.body.removeChild(ta);
+    showCopyFeedback();
+  }
+
+  function showCopyFeedback() {
+    $copyFeedback.textContent = "Copied!";
+    setTimeout(function () {
+      $copyFeedback.textContent = "";
+    }, 2000);
   }
 
   async function use(id) {
